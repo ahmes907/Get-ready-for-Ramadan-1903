@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes"
+    />
+    <title>برائتان | المنصة الرمضانية المتكاملة</title>
+
+    <!-- Font Awesome 6 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ملف CSS الرئيسي -->
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- SheetJS لتصدير Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <!-- شاشة البداية -->
+    <div id="splash-screen">
+      <div class="splash-content">
+        <div class="splash-logo">
+          <i class="fas fa-moon"></i>
+        </div>
+        <h1 class="splash-title">برائتان</h1>
+        <p style="color: var(--text-muted); margin-top: 20px">رمضان 1447 هـ</p>
+      </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="auth-screen">
+      <div class="auth-container">
+        <div class="auth-header">
+          <div class="auth-logo">
+            <i class="fas fa-star-and-crescent"></i>
+          </div>
+          <h2 class="auth-title">برائتان</h2>
+          <p class="auth-subtitle">مسابقة رمضانية تفاعلية متكاملة</p>
+          <div
+            style="
+              background: rgba(255, 215, 0, 0.1);
+              padding: 10px;
+              border-radius: 50px;
+              margin: 20px 0;
+            "
+          >
+            <i class="fas fa-users" style="color: var(--primary)"></i>
+            <span style="color: var(--text-muted)"> عدد المشاركين: </span>
+            <span
+              id="online-count"
+              style="color: var(--primary); font-weight: 800"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tab-login">تسجيل دخول</div>
+          <div class="auth-tab" id="tab-register">حساب جديد</div>
+        </div>
+
+        <!-- نموذج تسجيل الدخول -->
+        <div id="login-form">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="login-name" placeholder="اسم المستخدم" />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="كلمة المرور"
+            />
+          </div>
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              margin: 20px 0;
+            "
+          >
+            <input
+              type="checkbox"
+              id="remember-me"
+              style="width: 20px; height: 20px"
+            />
+            <label for="remember-me">تذكرني</label>
+          </div>
+
+          <button class="btn-auth" onclick="login()">
+            <i class="fas fa-sign-in-alt"></i>
+            دخول
+          </button>
+        </div>
+
+        <!-- نموذج إنشاء حساب جديد -->
+        <div id="register-form" style="display: none">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="reg-name" placeholder="الاسم الثلاثي" />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="reg-password"
+              placeholder="كلمة المرور"
+            />
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="reg-confirm"
+              placeholder="تأكيد كلمة المرور"
+            />
+          </div>
+
+          <div style="margin: 20px 0">
+            <label
+              style="
+                color: var(--text-muted);
+                margin-bottom: 10px;
+                display: block;
+              "
+              >المستوى الدراسي</label
+            >
+            <select
+              id="reg-grade"
+              style="
+                width: 100%;
+                padding: 15px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 2px solid transparent;
+                border-radius: 50px;
+                color: white;
+              "
+            >
+              <option value="10">أول ثانوي</option>
+              <option value="11">ثاني ثانوي</option>
+              <option value="12">ثالث ثانوي</option>
+            </select>
+          </div>
+
+          <button class="btn-auth" onclick="register()">
+            <i class="fas fa-user-plus"></i>
+            إنشاء حساب
+          </button>
+        </div>
+
+        <button
+          class="btn-auth btn-outline"
+          onclick="adminLogin()"
+          style="margin-top: 10px"
+        >
+          <i class="fas fa-crown"></i>
+          دخول المشرف
+        </button>
+      </div>
+    </div>
+
+    <!-- الشاشة الرئيسية للمستخدمين العاديين -->
+    <div id="user-screen">
+      <!-- الهيدر -->
+      <div class="glass-header">
+        <div class="user-profile">
+          <div class="user-avatar" id="user-avatar">👤</div>
+          <div class="user-info">
+            <div class="user-name" id="display-name">الاسم</div>
+            <div class="user-grade" id="display-grade">المستوى</div>
+          </div>
+          <div class="user-badges">
+            <div class="badge points">
+              <i class="fas fa-star"></i>
+              <span id="total-points">0</span>
+            </div>
+            <div class="badge streak" id="streak-badge">
+              <i class="fas fa-fire"></i>
+              <span id="streak-count">0</span>
+            </div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          خروج
+        </button>
+      </div>
+
+      <!-- التقدم اليومي -->
+      <div class="daily-progress">
+        <div class="progress-header">
+          <span class="progress-title">
+            <i class="fas fa-chart-line"></i>
+            تقدم اليوم
+          </span>
+          <span class="progress-percentage" id="daily-progress-percentage"
+            >0%</span
+          >
+        </div>
+        <div class="progress-bar-container">
+          <div
+            class="progress-bar-fill"
+            id="daily-progress-bar"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- المصفوفة الرمضانية -->
+      <div class="ramadan-grid-section">
+        <div class="grid-header">
+          <h2><i class="fas fa-calendar-alt"></i> أيام رمضان</h2>
+          <div class="ramadan-day-info">
+            اليوم <span id="current-day">1</span> من 30
+          </div>
+        </div>
+        <div class="days-grid-enhanced" id="days-grid-enhanced"></div>
+      </div>
+
+      <!-- المهام المتكاملة -->
+      <div class="tasks-section">
+        <!-- الصلوات الخمس -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-mosque"></i>
+            </div>
+            <div>
+              <h3 class="task-title">الصلوات الخمس</h3>
+              <p class="task-subtitle">10 نقاط لكل صلاة</p>
+            </div>
+          </div>
+          <div id="prayers-container"></div>
+        </div>
+
+        <!-- السنن الرواتب -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-praying-hands"></i>
+            </div>
+            <div>
+              <h3 class="task-title">السنن الرواتب</h3>
+              <p class="task-subtitle">5 نقاط لكل سنة</p>
+            </div>
+          </div>
+          <div id="sunan-container"></div>
+        </div>
+
+        <!-- صلاة التراويح والقيام -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-star-and-crescent"></i>
+            </div>
+            <div>
+              <h3 class="task-title">التراويح والقيام</h3>
+              <p class="task-subtitle">نقاط خاصة في رمضان</p>
+            </div>
+          </div>
+          <div class="prayer-item">
+            <input
+              type="checkbox"
+              id="prayer-taraweeh"
+              onchange="updatePoints()"
+            />
+            <span class="prayer-name">صلاة التراويح (كاملة)</span>
+            <span class="prayer-points">30</span>
+          </div>
+          <div class="prayer-item">
+            <input
+              type="checkbox"
+              id="prayer-qiyam"
+              onchange="updatePoints()"
+            />
+            <span class="prayer-name">قيام الليل</span>
+            <span class="prayer-points">25</span>
+          </div>
+          <div class="prayer-item">
+            <input type="checkbox" id="prayer-witr" onchange="updatePoints()" />
+            <span class="prayer-name">صلاة الوتر</span>
+            <span class="prayer-points">15</span>
+          </div>
+          <div class="prayer-item">
+            <input type="checkbox" id="prayer-duha" onchange="updatePoints()" />
+            <span class="prayer-name">صلاة الضحى</span>
+            <span class="prayer-points">10</span>
+          </div>
+        </div>
+
+        <!-- صلاة الجماعة -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-people-arrows"></i>
+            </div>
+            <div>
+              <h3 class="task-title">صلاة الجماعة</h3>
+              <p class="task-subtitle">مضاعفة النقاط</p>
+            </div>
+          </div>
+          <div class="jamaa-bonus">
+            <div class="prayer-item">
+              <input
+                type="checkbox"
+                id="prayer-jamaa-fajr"
+                onchange="updatePoints()"
+              />
+              <span class="prayer-name">الفجر جماعة (×2)</span>
+              <span class="prayer-points">+10</span>
+            </div>
+            <div class="prayer-item">
+              <input
+                type="checkbox"
+                id="prayer-jamaa-dhuhr"
+                onchange="updatePoints()"
+              />
+              <span class="prayer-name">الظهر جماعة (×2)</span>
+              <span class="prayer-points">+10</span>
+            </div>
+            <div class="prayer-item">
+              <input
+                type="checkbox"
+                id="prayer-jamaa-asr"
+                onchange="updatePoints()"
+              />
+              <span class="prayer-name">العصر جماعة (×2)</span>
+              <span class="prayer-points">+10</span>
+            </div>
+            <div class="prayer-item">
+              <input
+                type="checkbox"
+                id="prayer-jamaa-maghrib"
+                onchange="updatePoints()"
+              />
+              <span class="prayer-name">المغرب جماعة (×2)</span>
+              <span class="prayer-points">+10</span>
+            </div>
+            <div class="prayer-item">
+              <input
+                type="checkbox"
+                id="prayer-jamaa-ishaa"
+                onchange="updatePoints()"
+              />
+              <span class="prayer-name">العشاء جماعة (×2)</span>
+              <span class="prayer-points">+10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- الأذكار والأدعية -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-pray"></i>
+            </div>
+            <div>
+              <h3 class="task-title">الأذكار والأدعية</h3>
+              <p class="task-subtitle">2 نقطة لكل ذكر</p>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>أذكار الصباح</label>
+            <div class="counter-controls">
+              <button
+                class="counter-btn"
+                onclick="updateCounter('morning', -1)"
+              >
+                -
+              </button>
+              <input
+                type="number"
+                id="morning-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="10"
+                readonly
+              />
+              <button class="counter-btn" onclick="updateCounter('morning', 1)">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>أذكار المساء</label>
+            <div class="counter-controls">
+              <button
+                class="counter-btn"
+                onclick="updateCounter('evening', -1)"
+              >
+                -
+              </button>
+              <input
+                type="number"
+                id="evening-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="10"
+                readonly
+              />
+              <button class="counter-btn" onclick="updateCounter('evening', 1)">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>أذكار النوم</label>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateCounter('sleep', -1)">
+                -
+              </button>
+              <input
+                type="number"
+                id="sleep-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="10"
+                readonly
+              />
+              <button class="counter-btn" onclick="updateCounter('sleep', 1)">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>أذكار الاستيقاظ</label>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateCounter('wake', -1)">
+                -
+              </button>
+              <input
+                type="number"
+                id="wake-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="10"
+                readonly
+              />
+              <button class="counter-btn" onclick="updateCounter('wake', 1)">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>الاستغفار</label>
+            <div class="counter-controls">
+              <button
+                class="counter-btn"
+                onclick="updateCounter('istighfar', -10)"
+              >
+                -10
+              </button>
+              <input
+                type="number"
+                id="istighfar-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="100"
+                step="10"
+                readonly
+              />
+              <button
+                class="counter-btn"
+                onclick="updateCounter('istighfar', 10)"
+              >
+                +10
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- القرآن الكريم -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-quran"></i>
+            </div>
+            <div>
+              <h3 class="task-title">القرآن الكريم</h3>
+              <p class="task-subtitle">5 نقاط لكل صفحة</p>
+            </div>
+          </div>
+
+          <div class="counter-enhanced">
+            <label>عدد الصفحات</label>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateCounter('quran', -1)">
+                -
+              </button>
+              <input
+                type="number"
+                id="quran-counter"
+                class="counter-value"
+                value="0"
+                min="0"
+                max="20"
+                readonly
+              />
+              <button class="counter-btn" onclick="updateCounter('quran', 1)">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="prayer-item">
+            <input
+              type="checkbox"
+              id="quran-khatma"
+              onchange="updatePoints()"
+            />
+            <span class="prayer-name">ختمة القرآن</span>
+            <span class="prayer-points">100</span>
+          </div>
+        </div>
+
+        <!-- الفرائض والواجبات -->
+        <div class="task-card-enhanced">
+          <div class="task-header">
+            <div class="task-icon">
+              <i class="fas fa-hand-holding-heart"></i>
+            </div>
+            <div>
+              <h3 class="task-title">الفرائض</h3>
+              <p class="task-subtitle">أعمال أساسية</p>
+            </div>
+          </div>
+          <div class="prayer-item">
+            <input type="checkbox" id="fard-siyam" onchange="updatePoints()" />
+            <span class="prayer-name">صيام اليوم</span>
+            <span class="prayer-points">20</span>
+          </div>
+          <div class="prayer-item">
+            <input
+              type="checkbox"
+              id="fard-parents"
+              onchange="updatePoints()"
+            />
+            <span class="prayer-name">بر الوالدين</span>
+            <span class="prayer-points">15</span>
+          </div>
+          <div class="prayer-item">
+            <input type="checkbox" id="fard-sadaqa" onchange="updatePoints()" />
+            <span class="prayer-name">صدقة اليوم</span>
+            <span class="prayer-points">10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- لوحة الصدارة -->
+      <div class="leaderboard-enhanced">
+        <div class="leaderboard-tabs">
+          <div
+            class="leaderboard-tab active"
+            onclick="filterLeaderboard('all')"
+          >
+            الكل
+          </div>
+          <div class="leaderboard-tab" onclick="filterLeaderboard('10')">
+            أول ثانوي
+          </div>
+          <div class="leaderboard-tab" onclick="filterLeaderboard('11')">
+            ثاني ثانوي
+          </div>
+          <div class="leaderboard-tab" onclick="filterLeaderboard('12')">
+            ثالث ثانوي
+          </div>
+        </div>
+        <div id="leaderboard-container"></div>
+      </div>
+    </div>
+
+    <!-- لوحة المشرف المتطورة -->
+    <div id="admin-panel">
+      <div class="admin-dashboard">
+        <div class="admin-header">
+          <div class="admin-title">
+            <div class="admin-icon">
+              <i class="fas fa-crown"></i>
+            </div>
+            <h2>لوحة تحكم المشرف</h2>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <button class="btn-excel" onclick="exportToExcel()">
+              <i class="fas fa-file-excel"></i>
+              تصدير Excel
+            </button>
+            <button class="logout-btn" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i>
+              خروج
+            </button>
+          </div>
+        </div>
+
+        <!-- إحصائيات متقدمة -->
+        <div class="advanced-stats">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="stat-total-users">0</div>
+            <div class="stat-label">إجمالي المستخدمين</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+            <div class="stat-value" id="stat-active-today">0</div>
+            <div class="stat-label">نشط اليوم</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-value" id="stat-total-points">0</div>
+            <div class="stat-label">إجمالي النقاط</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-value" id="stat-avg-points">0</div>
+            <div class="stat-label">متوسط النقاط</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-fire"></i></div>
+            <div class="stat-value" id="stat-total-streak">0</div>
+            <div class="stat-label">إجمالي الالتزام</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div class="stat-value" id="stat-top-points">0</div>
+            <div class="stat-label">أعلى نقاط</div>
+          </div>
+        </div>
+
+        <!-- إحصائيات المراحل -->
+        <div class="advanced-stats">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-value" id="stat-grade10">0</div>
+            <div class="stat-label">أول ثانوي</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-value" id="stat-grade11">0</div>
+            <div class="stat-label">ثاني ثانوي</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="stat-value" id="stat-grade12">0</div>
+            <div class="stat-label">ثالث ثانوي</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+            <div class="stat-value" id="stat-completion-rate">0%</div>
+            <div class="stat-label">نسبة الإنجاز</div>
+          </div>
+        </div>
+
+        <!-- جدول البيانات -->
+        <div class="data-table-container">
+          <div class="table-controls">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="search-user"
+                placeholder="بحث عن مستخدم..."
+                onkeyup="filterTable()"
+              />
+            </div>
+            <select
+              class="filter-grade"
+              id="filter-grade"
+              onchange="filterTable()"
+            >
+              <option value="all">جميع المراحل</option>
+              <option value="10">أول ثانوي</option>
+              <option value="11">ثاني ثانوي</option>
+              <option value="12">ثالث ثانوي</option>
+            </select>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>المرحلة</th>
+                <th>تاريخ التسجيل</th>
+                <th>النقاط</th>
+                <th>أيام الالتزام</th>
+                <th>آخر نشاط</th>
+                <th>حالة اليوم</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== Firebase SDK (مضاف هنا) ==================== -->
+    <script src="https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js"></script>
+
+    <!-- ملف JavaScript المعدل (بدون import) -->
+    <script src="script.js"></script>
+  </body>
+</html>
